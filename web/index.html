@@ -5,8 +5,8 @@
 <link rel="icon" href="icon.png">
 <link rel="prefetch" href="app/">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Biblia gratis, con audiolibro, sin conexión y sin publicidad. Para Android, iPhone, Windows, Mac y el navegador.">
-<meta property="og:type" content="website"><meta property="og:title" content="Biblia"><meta property="og:description" content="Gratis, sin publicidad y sin conexión. Cinco versiones con audiolibro."><meta property="og:url" content="https://biblicap.pages.dev/"><meta property="og:image" content="https://biblicap.pages.dev/img/link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Biblia de estudio gratis, sin publicidad y sin conexión. Leé y escuchá cinco versiones, comparalas, buscá en el diccionario y los mapas, y guardá tus notas. Para Android, iPhone, Windows y Mac.">
+<meta property="og:type" content="website"><meta property="og:title" content="Biblia"><meta property="og:description" content="Biblia de estudio gratis, sin publicidad y sin conexión. Cinco versiones con audiolibro, diccionario, mapas y notas."><meta property="og:url" content="https://biblicap.pages.dev/"><meta property="og:image" content="https://biblicap.pages.dev/img/link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}html,body{margin:0}
 body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#ececec;background:#000;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .hero{width:100%;max-width:480px;margin:0 auto;padding:44px 20px 0;text-align:center}
 .icon{display:block;width:92px;height:92px;margin:0 auto 18px;border-radius:22px;background:#fff}
 h1{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#fff;margin:0 0 8px}
-.lead{font-size:18px;color:#b4b4b4;margin:0 0 28px}
+.lead{font-size:18px;color:#b4b4b4;margin:0 0 28px;line-height:1.45;text-wrap:balance}
 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;border-radius:16px;text-decoration:none;transition:background .15s}
 .dl{min-height:70px;margin-top:12px;background:#fff;color:#000;font-size:19px;font-weight:700;line-height:1.25}
 .dl small{font-size:14px;font-weight:500;color:#555}
@@ -57,7 +57,7 @@ h1{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#f
   <section class="hero">
     <img class="icon" src="icon.png" alt="" width="92" height="92">
     <h1>Biblia</h1>
-    <p class="lead">Gratis, sin publicidad y sin conexión.</p>
+    <p class="lead">Biblia de estudio gratis, sin publicidad y sin conexión. Leé y escuchá cinco versiones, comparalas, buscá en el diccionario y los mapas, y guardá tus notas.</p>
     <div class="dev" role="group" aria-label="Dispositivo"><button type="button" data-d="android" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Android</button><button type="button" data-d="iphone" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5h3"/></svg>iPhone</button><button type="button" data-d="windows" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Windows</button><button type="button" data-d="mac" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1 20h22"/></svg>Mac</button></div>
     <a class="btn dl" id="dl" href="@Biblia.apk" download="Biblia.apk"><span id="dlT">Descargar para Android</span><small id="dlS">9 MB</small></a>
     <a class="btn web" id="web" href="app/">Abrir en el navegador</a>

@@ -1,7 +1,7 @@
 {
   "name": "Biblia",
   "short_name": "Biblia",
-  "description": "Biblia sin conexión y sin publicidad",
+  "description": "Biblia de estudio gratis, sin publicidad y sin conexión",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
