@@ -156,7 +156,7 @@ input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:t
 .apft{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.apft .aprate{font-size:16px;font-weight:700;min-width:44px}
 .apdlc{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:1.5px solid var(--strong);border-radius:18px;color:var(--strong);font:700 12.5px Roboto,system-ui,sans-serif;max-width:68%;overflow:hidden;white-space:nowrap}.apdlc .i{width:18px;height:18px;flex:none}.apdlc span{overflow:hidden;text-overflow:ellipsis}
 #apDl.done{opacity:.7}
-#s-reader.aud #chText .v{opacity:.42;transition:opacity .25s}#s-reader.aud #chText .v.aud{opacity:1;background:none;box-shadow:none;border-radius:0;border-left:3px solid var(--strong);padding-left:10px}
+#chText .v{transition:opacity .25s}#s-reader.adim #chText .v:not(.aud){opacity:.42}#s-reader.aud #chText .v.aud{opacity:1;background:none;box-shadow:none;border-radius:0;border-left:3px solid var(--strong);padding-left:10px}
 #s-reader .cstrip{display:none!important}
 #s-reader .navx{transition:margin-bottom .25s ease,transform .25s ease}body.navhide #s-reader .navx{margin-bottom:calc(-1*var(--nh));transform:translateY(100%)}
 .apl{transition:bottom .25s ease}body.navhide #s-reader .apl{bottom:0}
@@ -219,7 +219,7 @@ input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:t
 #rBar #rpVer{flex:none;width:34px;height:34px;padding:0!important;margin:0 3px;border:1.5px solid var(--tx);border-radius:8px;font:800 10.5px/1 Roboto,system-ui,sans-serif;color:var(--tx);background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.2px}
 #rpVer:active,#rpBook:active{opacity:.6}
 #rBar #rpBk{margin-left:2px}
-#s-reader.aud .apl{transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s}#s-reader.aphid .apl,#s-reader.selon .apl{transform:translateY(calc(100% + 90px))!important;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s .32s}#s-reader.aud .apl.drag{transition:none}#s-reader.aphid #chText .v{opacity:1}
+#s-reader.aud .apl{transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s}#s-reader.aphid .apl,#s-reader.selon .apl{transform:translateY(calc(100% + 90px))!important;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s .32s}#s-reader.aud .apl.drag{transition:none}
 #rAudio.hp{color:var(--strong);animation:hpb 1.2s ease-in-out infinite}#rAudio.hpp{color:var(--mu)}
 @keyframes hpb{50%{transform:scale(1.12)}}
 .amcur{padding:0 0 10px}#amBody .amrow{margin-left:0;margin-right:0}#amBody .sh{text-transform:none;font-size:16px;letter-spacing:0;color:var(--strong)}.amcur .dmg{max-height:none;overflow:visible}
@@ -949,7 +949,7 @@ const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,ko)=>{try{const 
  async op(m,fn){const db=await this.open();return new Promise((ok,ko)=>{const tx=db.transaction("a",m);const q=fn(tx.objectStore("a"));tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>ko(tx.error)})},
  get(k){return this.op("readonly",s=>s.get(k))},put(k,v){return this.op("readwrite",s=>s.put(v,k))},del(k){return this.op("readwrite",s=>k?s.delete(k):s.clear())}};
 function isDl(b,c){const n=ANAME(b,c);if(AN){try{return Android.hasAudio(n)}catch(e){return false}}return !!ADL[n]}
-const AP={b:-1,c:-1,cur:-1,el:new Audio(),url:null,rate:1,scrollT:0,want:-1,stopAt:-1,pos:{},tk:0,ld:null};
+const AP={b:-1,c:-1,cur:-1,el:new Audio(),url:null,rate:1,scrollT:0,want:-1,stopAt:-1,pos:{},tk:0,ld:null,local:false,noLoc:false,busy:false,tries:0,last:0,t0:0,wt:0};
 const apKey=(v,b,c)=>v+":"+b+":"+c;
 function apSave(){if(AP.b<0)return;const k=apKey(AP.v,AP.b,AP.c),t=AP.want>=0?AP.want:AP.el.currentTime,d=AP.el.duration;if(t>0&&!(d&&t>d-1.5))AP.pos[k]=t;else delete AP.pos[k]}
 const apDiff=()=>AP.b!==S.book||AP.c!==S.ch||AP.v!==AVER();
@@ -958,25 +958,43 @@ function apSync(){if(!$("s-reader").classList.contains("aud")||AP.b<0)return;if(
 AP.el.preload="auto";
 const RATES=[0.8,1,1.25,1.5];
 function fmtT(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
-async function audSrc(b,c){const n=ANAME(b,c);
-  if(AN)return Android.hasAudio(n)?"https://audio.biblia.local/"+n:AURL(b,c);
-  if(ADL[n]){try{const bl=await IDB.get(n);if(bl){if(AP.url)URL.revokeObjectURL(AP.url);AP.url=URL.createObjectURL(bl);return AP.url}}catch(e){}delete ADL[n];saveADL()}
-  return AURL(b,c)}
+async function audSrc(b,c,v,net){const n=ANAME(b,c,v);AP.local=false;
+  if(!net){
+    if(AN){if(hasAud(n)){AP.local=true;return "https://audio.biblia.local/"+n}}
+    else if(ADL[n]){try{const bl=await IDB.get(n);if(bl){if(AP.url)URL.revokeObjectURL(AP.url);AP.url=URL.createObjectURL(bl);AP.local=true;return AP.url}delete ADL[n];saveADL()}catch(e){}}}
+  return AURL(b,c,v)}
+const apOn=()=>!AP.el.paused||AP.busy;
+/* vuelve a cargar el capítulo sin perder el punto */
+function apReload(net,on){const el=AP.el,tk=AP.tk,t=AP.want>=0?AP.want:(el.currentTime||AP.last||0);AP.busy=on;AP.t0=t;
+  return audSrc(AP.b,AP.c,AP.v,net).then(u=>{if(tk!==AP.tk)return;el.src=u;el.playbackRate=AP.rate;AP.want=t>0?t:-1;if(AP.busy){const p=el.play();p&&p.catch&&p.catch(()=>{})}})}
+function apErr(){const el=AP.el;if(AP.b<0||!el.src)return;clearTimeout(AP.wt);
+  if(!apOn()){updAudUI();return}
+  const tk=AP.tk,net=navigator.onLine!==false;
+  if(AP.local){AP.noLoc=true;if(net){apReload(true,true);return}}
+  else if(!AP.noLoc&&hasAud(ANAME(AP.b,AP.c,AP.v))){apReload(false,true);return}
+  else if(net&&AP.tries<(AP.last>0?4:2)){AP.busy=true;setTimeout(()=>{if(tk===AP.tk&&AP.busy)apReload(AP.noLoc,true)},[600,1500,3000,6000][AP.tries++]);return}
+  AP.busy=false;AP.tries=0;el.pause();updAudUI();toast("Audio no disponible")}
+function apToggle(){const el=AP.el;if(apOn()){AP.busy=false;el.pause();updAudUI();return}
+  if(el.error){AP.tries=0;AP.noLoc=false;apReload(false,true);updAudUI();return}
+  const p=el.play();p&&p.catch&&p.catch(()=>{})}
+/* mientras suena, solo se ve claro el versículo que se escucha */
+function apDim(){$("s-reader").classList.toggle("adim",apOn()&&S.book===AP.b&&S.ch===AP.c&&!!$("chText").querySelector(".v.aud"))}
 async function audOpen(b,c,v,autoplay=true,vEnd){
   const nv=AVER(),dif=AP.b!==b||AP.c!==c||AP.v!==nv;if(dif)apSave();
   AP.stopAt=-1;AP.v=nv;const tk=++AP.tk;
   $("s-reader").classList.add("aud");$("s-reader").classList.remove("aphid");$("apl").classList.remove("mini");$("rspace").style.height="380px";
-  if(dif){AP.b=b;AP.c=c;AP.cur=-1;AP.want=-1;clrAud();AP.el.pause();AP.ld=audSrc(b,c).then(u=>{if(AP.b===b&&AP.c===c&&AP.v===nv){AP.el.src=u;AP.el.playbackRate=AP.rate}})}
+  if(dif){AP.b=b;AP.c=c;AP.cur=-1;AP.want=-1;AP.busy=false;AP.noLoc=false;AP.tries=0;AP.last=0;clearTimeout(AP.wt);clrAud();AP.el.pause();AP.ld=audSrc(b,c,nv).then(u=>{if(AP.b===b&&AP.c===c&&AP.v===nv){AP.el.src=u;AP.el.playbackRate=AP.rate}})}
   if(AP.ld){await AP.ld;if(tk!==AP.tk)return;AP.ld=null}
   const T=atm(b,c);AP.want=v!=null&&v>0&&T?T[1][v]:(v===0?0:(dif?AP.pos[apKey(nv,b,c)]||0:-1));
   if(vEnd!=null&&T){const st=T[1][vEnd]||0;let e=-1;for(let k=vEnd+1;k<T[1].length;k++){if(T[1][k]>st){e=T[1][k];break}}AP.stopAt=e>0?e-0.05:(T[0]||1e9)}
   if(AP.want>=0){if(AP.el.readyState>=1){AP.el.currentTime=AP.want;AP.want=-1}}
+  if(autoplay&&!dif&&AP.el.error){AP.tries=0;AP.noLoc=false;apReload(false,true)}
   updAudUI();if(autoplay){const p=AP.el.play();if(p&&p.catch)p.catch(()=>{})}
   if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:BOOKS[b]+" "+(c+1),artist:"Biblia · "+((VERSIONS.find(x=>x.id===AP.v)||{}).short||"")});
     navigator.mediaSession.setActionHandler("play",()=>AP.el.play());navigator.mediaSession.setActionHandler("pause",()=>AP.el.pause());
     navigator.mediaSession.setActionHandler("nexttrack",()=>audStep(1));navigator.mediaSession.setActionHandler("previoustrack",()=>audStep(-1))}catch(e){}}
 }
-function audClose(){AP.el.pause();$("s-reader").classList.remove("aud","aphid");setTimeout(updHead,0);$("rspace").style.height="160px";clrAud();AP.cur=-1}
+function audClose(){AP.busy=false;AP.el.pause();$("s-reader").classList.remove("aud","aphid");setTimeout(updHead,0);$("rspace").style.height="160px";clrAud();AP.cur=-1}
 function clrAud(){document.querySelectorAll(".v.aud").forEach(x=>x.classList.remove("aud"))}
 function audIdx(t){const T=atm(AP.b,AP.c);if(!T)return -1;const m=T[1];let i=-1;for(let k=0;k<m.length;k++){if(m[k]<=t+0.05)i=k;else break}return i}
 function audStep(d){const T=atm(AP.b,AP.c);if(!T)return;let i=audIdx(AP.el.currentTime)+d;
@@ -985,7 +1003,7 @@ function audNextCh(){let b=AP.b,c=AP.c+1;if(c>=bible()[b].length){b++;c=0}if(b>=
   const follow=S.screen==="reader"&&S.book===AP.b&&S.ch===AP.c;if(follow)goTo(b,c);audOpen(b,c,0)}
 function updAudUI(){
   if(AP.b<0)return;const el=AP.el,T=atm(AP.b,AP.c),d=el.duration||(T&&T[0])||0;
-  $("apPI").setAttribute("href",el.paused?"#i-play":"#i-pause");$("apPlay").setAttribute("aria-label",el.paused?"Reproducir":"Pausar");
+  $("apPI").setAttribute("href",!apOn()?"#i-play":"#i-pause");$("apPlay").setAttribute("aria-label",!apOn()?"Reproducir":"Pausar");
   $("apRef").textContent=BOOKS[AP.b]+" "+(AP.c+1)+(AP.cur>=0?":"+(AP.cur+1):"");
   $("apTime").textContent=fmtT(el.currentTime)+" / "+fmtT(d)+(AP.v&&AP.v!==S.ver?" · "+(VERSIONS.find(x=>x.id===AP.v)||{}).short:"");
   $("apF").style.width=(d?Math.min(100,el.currentTime/d*100):0)+"%";
@@ -995,16 +1013,18 @@ function updAudUI(){
 function audHi(){
   const i=audIdx(AP.el.currentTime);if(i===AP.cur)return;AP.cur=i;clrAud();
   if(i<0||S.screen!=="reader"||S.book!==AP.b||S.ch!==AP.c)return;
-  const v=$("chText").querySelector(`.v[data-i="${i}"]`);if(!v)return;v.classList.add("aud");
+  let v=null;for(let k=i;k>=0&&!v;k--)v=$("chText").querySelector(`.v[data-i="${k}"]`);if(!v)return;v.classList.add("aud");apDim();
   if(Date.now()-AP.scrollT>4000){const sc=$("rscroll"),top=v.offsetTop-sc.scrollTop,hid=$("s-reader").classList.contains("aphid"),vis=Math.min(sc.clientHeight,hid?1e9:$("apl").offsetTop-sc.offsetTop);if(top<10||top+v.offsetHeight>vis-10)sc.scrollTop=v.offsetTop-Math.max(14,Math.min(Math.round(vis*0.25),vis-v.offsetHeight-20))}
 }
 AP.el.addEventListener("loadedmetadata",()=>{if(AP.want>=0){AP.el.currentTime=AP.want;AP.want=-1}updAudUI()});
-AP.el.addEventListener("timeupdate",()=>{if(AP.stopAt>0&&AP.el.currentTime>=AP.stopAt){AP.stopAt=-1;AP.el.pause()}audHi();updAudUI()});
+AP.el.addEventListener("timeupdate",()=>{const ct=AP.el.currentTime;if(ct>0)AP.last=ct;if(AP.tries&&ct>AP.t0+5)AP.tries=0;if(AP.stopAt>0&&AP.el.currentTime>=AP.stopAt){AP.stopAt=-1;AP.el.pause()}audHi();updAudUI()});
 ["play","pause","ratechange","durationchange"].forEach(e=>AP.el.addEventListener(e,updAudUI));
-AP.el.addEventListener("ended",()=>{if(AP.stopAt!==undefined&&AP.stopAt!==-1){AP.stopAt=-1;return}audNextCh()});
-AP.el.addEventListener("error",()=>{if(!AP.el.src)return;updAudUI();toast(navigator.onLine===false?"Sin conexión. Descargá el capítulo para escucharlo sin internet.":"Este audio todavía no está disponible.")});
+AP.el.addEventListener("ended",()=>{const T=AP.local&&AP.v===AVER()&&atm(AP.b,AP.c);if(T&&AP.el.currentTime<T[0]-4&&navigator.onLine!==false){AP.last=AP.el.currentTime;AP.noLoc=true;apReload(true,true);return}if(AP.stopAt!==undefined&&AP.stopAt!==-1){AP.stopAt=-1;return}audNextCh()});
+AP.el.addEventListener("error",apErr);
+AP.el.addEventListener("playing",()=>{AP.busy=false;clearTimeout(AP.wt);updAudUI()});
+["waiting","progress"].forEach(e=>AP.el.addEventListener(e,()=>{clearTimeout(AP.wt);if(AP.el.readyState<3&&!AP.el.paused){const tk=AP.tk;AP.wt=setTimeout(()=>{if(tk===AP.tk&&AP.el.readyState<3&&!AP.el.paused)apErr()},20000)}}));
 $("rscroll").addEventListener("touchmove",()=>AP.scrollT=Date.now(),{passive:true});$("rscroll").addEventListener("wheel",()=>AP.scrollT=Date.now(),{passive:true});
-$("apPlay").onclick=()=>{if(AP.el.paused){const p=AP.el.play();p&&p.catch&&p.catch(()=>{})}else AP.el.pause()};
+$("apPlay").onclick=apToggle;
 $("apPrev").onclick=()=>audStep(-1);$("apNext").onclick=()=>audStep(1);$("apX").onclick=audClose;
 $("apRate").onclick=()=>{AP.rate=RATES[(RATES.indexOf(AP.rate)+1)%RATES.length];AP.el.playbackRate=AP.rate;store.set("arate",AP.rate);updAudUI()};
 AP.rate=+store.get("arate",1)||1;if(!RATES.includes(AP.rate))AP.rate=1;
@@ -1017,7 +1037,9 @@ $("apDl").onclick=()=>{const b=AP.b,c=AP.c,n=ANAME(b,c);if(isDl(b,c)){openDlg("A
   $("apDl").classList.add("busy");
   if(AN){Android.dlAudio(AURL(b,c),n);return}
   fetch(AURL(b,c)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>IDB.put(n,bl).then(()=>{ADL[n]=bl.size;saveADL();onAudioDl(n,true)})).catch(()=>onAudioDl(n,false))};
-window.onAudioDl=(n,ok)=>{$("apDl").classList.remove("busy");if(ok&&AN)ADL[n]=1,saveADL();if(DQ.cur===n){dqDone(n,ok)}else toast(ok?"Capítulo descargado":"No se pudo descargar. Revisá la conexión.");updAudUI();updAudSet()};
+window.onAudioDl=(n,ok)=>{$("apDl").classList.remove("busy");if(ok&&AN)ADL[n]=1,saveADL();if(DQ.cur===n){dqDone(n,ok)}else toast(ok?"Capítulo descargado":"No se pudo descargar. Revisá la conexión.");
+  if(ok&&AP.b>=0&&!AP.local&&AP.el.src&&n===ANAME(AP.b,AP.c,AP.v)){AP.noLoc=false;apReload(false,apOn())}
+  updAudUI();updAudSet()};
 
 
 let DMDEL=false;
@@ -1079,7 +1101,7 @@ async function renderChapter(v,v2){
   el.innerHTML=AR.map((t,i)=>t?(TT[i]||[]).map(h=>(h[0]?`<div class="pt${h[1]?" mj":""}">${esc(h[0])}</div>`:"")+(h[2]?`<div class="pn">${esc(h[2])}</div>`:"")).join("")+verseHtml(t,i,AR):"").join("");
   el.querySelectorAll(".v").forEach(x=>x.onclick=()=>toggleSel(+x.dataset.i,x));
   setTimeout(rProg,0);setTimeout(rProg,120);
-  renderTabs();setTimeout(apSync,60);
+  renderTabs();$("s-reader").classList.remove("adim");setTimeout(apSync,60);
   const sc=$("rscroll");
   if(v!=null){let vv=v,t=null;while(vv>=0&&!(t=el.querySelector(`.v[data-i="${vv}"]`)))vv--;if(t)setTimeout(()=>sc.scrollTop=t.offsetTop-14,30);for(let k=v;k<=(v2!=null&&v2>v?v2:v);k++){const h=el.querySelector(`.v[data-i="${k}"]`);if(h){h.classList.add("hit");setTimeout(()=>h.classList.remove("hit"),2600)}}}
   else{const top=rTop;rTop=false;const x=top?0:RPOS[rposKey(S.ver,S.book,S.ch)];sc.scrollTop=0;rRestore(x>0?x:0)}
@@ -1848,7 +1870,7 @@ const fin=ok=>{if(y0===null)return;y0=null;g.classList.remove("drag");g.style.tr
 g.addEventListener("touchend",()=>fin(true));g.addEventListener("touchcancel",()=>fin(false));
 g.addEventListener("click",e=>{if(mv){mv=false;e.stopPropagation();e.preventDefault()}},true)}
 const _updAudUI=updAudUI;
-updAudUI=function(){_updAudUI();if(AP.b<0)return;$("apl").classList.toggle("playing",!AP.el.paused);const el=AP.el,T=atm(AP.b,AP.c),d=el.duration||(T&&T[0])||0;
+updAudUI=function(){_updAudUI();if(AP.b<0)return;apDim();$("apl").classList.toggle("playing",!AP.el.paused);const el=AP.el,T=atm(AP.b,AP.c),d=el.duration||(T&&T[0])||0;
   $("apRef").textContent=BOOKS[AP.b].toUpperCase()+" "+(AP.c+1);
   const v=AP.v||S.ver,vi=VERSIONS.find(x=>x.id===v)||{};$("apCopy").textContent="El texto bíblico ha sido tomado de la versión "+((VINFO[v]||{}).c||vi.name||"");
   $("apCur").textContent=fmtT(el.currentTime);$("apDur").textContent=fmtT(d);
