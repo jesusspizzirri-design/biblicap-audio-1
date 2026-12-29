@@ -512,6 +512,7 @@ body.novb .vbub,body.novb .vmenu,body.novb .vmask{display:none!important}
 .cmv .cx .n{font-family:Roboto,system-ui,sans-serif;font-size:.62em;font-weight:700;color:var(--acc);vertical-align:super;line-height:0;margin-right:3px}
 .cmv .cx p{margin:0 0 8px}
 
+.apl{touch-action:none}#apX{position:absolute;top:8px;right:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--tx)}#apX .i{width:22px;height:22px}#s-reader .apl .aphd{padding:0 44px}
 /* ===== Reproductor en barra: nunca tapa el texto ===== */
 :root{--nh:62px;--ah:68px}
 #s-reader .apl{bottom:var(--nh)}
@@ -528,6 +529,7 @@ body.novb .vbub,body.novb .vmenu,body.novb .vmask{display:none!important}
  .apl .apft{order:4;margin:0;gap:4px;flex:none}
  .apl .apdlc{width:42px;height:42px;padding:0;border:0;justify-content:center;max-width:none}.apl .apdlc .i{width:22px;height:22px}.apl .apdlc span{display:none}
  .apl .aprate{min-width:42px}
+ #apX{position:static;width:42px;height:42px}#s-reader .apl .aphd{padding:0}
 }
 @media(max-width:599px) and (max-height:600px){
  :root{--ah:98px}
@@ -548,7 +550,7 @@ body.novb .vbub,body.novb .vmenu,body.novb .vmask{display:none!important}
 }
 @media(min-width:900px){.rfs{padding-left:max(16px,calc(50% - 400px));padding-right:max(16px,calc(50% - 400px))}}
 @media(max-width:350px){#rBar .ib{width:36px}.sbox input{font-size:14px}}
-@media(max-width:599px) and (max-height:600px){.apl .apctl .ib,.apl .apft .ib,.apl .apdlc,.apl .aprate{width:38px;min-width:0}.apl .apft{gap:2px}}
+@media(max-width:599px) and (max-height:600px){.apl .apctl .ib,.apl .apft .ib,.apl .apdlc,.apl .aprate{width:34px;min-width:0}.apl .apft{gap:2px}}
 @media(min-width:900px){
  #s-note .body{padding-left:max(18px,calc(50% - 400px))!important;padding-right:max(18px,calc(50% - 400px))!important}
  #s-note .ftool,#s-note .ipanel{padding-left:max(12px,calc(50% - 400px));padding-right:max(12px,calc(50% - 400px))}
@@ -684,7 +686,7 @@ body.novb .vbub,body.novb .vmenu,body.novb .vmask{display:none!important}
   <div class="apl" id="apl"><div class="apgrab" id="apGrab"><i></i></div><div class="aphd" id="apRef"></div><div class="apcp" id="apCopy"></div><span id="apTime" hidden></span>
 <div class="apctl"><button class="ib apsk" id="apPrev" aria-label="Versículo anterior"><svg class="i"><use href="#i-prev"/></svg></button><button class="apbig" id="apPlay" aria-label="Reproducir"><svg class="i"><use id="apPI" href="#i-play"/></svg></button><button class="ib apsk" id="apNext" aria-label="Versículo siguiente"><svg class="i"><use href="#i-nextv"/></svg></button></div>
 <div class="aptl"><span id="apCur">0:00</span><div class="apr" id="apBar"><div><i id="apF"></i><b id="apK"></b></div></div><span id="apDur">0:00</span></div>
-<div class="apft"><button class="aprate" id="apRate">1×</button><button class="apdlc" id="apDl" aria-label="Descargar capítulo"><svg class="i"><use id="apDlI" href="#i-dl"/></svg><span id="apDlT"></span></button><button class="ib apmg" id="apMg" aria-label="Gestionar audios"><svg class="i"><use href="#i-list"/></svg></button><button class="ib" id="apX" aria-label="Cerrar" style="display:none"><svg class="i"><use href="#i-close"/></svg></button></div></div>
+<div class="apft"><button class="aprate" id="apRate">1×</button><button class="apdlc" id="apDl" aria-label="Descargar capítulo"><svg class="i"><use id="apDlI" href="#i-dl"/></svg><span id="apDlT"></span></button><button class="ib apmg" id="apMg" aria-label="Gestionar audios"><svg class="i"><use href="#i-list"/></svg></button><button class="ib" id="apX" aria-label="Ocultar reproductor"><svg class="i"><use href="#i-close"/></svg></button></div></div>
 </div>
 
 <div class="screen" id="s-note">
@@ -1829,7 +1831,13 @@ function updHead(){const r=$("rAudio"),h=$("s-reader").classList.contains("aphid
 {let lt=null,lp=false;const r=$("rAudio");r.addEventListener("pointerdown",()=>{lp=false;lt=setTimeout(()=>{lp=true;if($("s-reader").classList.contains("aud"))apHide(false)},500)});["pointerup","pointerleave","pointercancel"].forEach(n=>r.addEventListener(n,()=>clearTimeout(lt)));r.addEventListener("click",e=>{if(lp){e.stopImmediatePropagation();lp=false}},true)}
 function apMini(on){$("apl").classList.toggle("mini",on);$("rspace").style.height=on?"230px":"380px"}
 $("apl").addEventListener("click",e=>{if($("apl").classList.contains("mini")&&!e.target.closest("#apPlay"))apMini(false)});
-{let y0=null;const g=$("apl");g.addEventListener("touchstart",e=>{if(e.target.closest(".apr,button"))return;y0=e.touches[0].clientY;g.classList.add("drag")},{passive:true});g.addEventListener("touchmove",e=>{if(y0===null)return;const d=Math.max(0,e.touches[0].clientY-y0);g.style.transform=d?"translateY("+d+"px)":""},{passive:true});g.addEventListener("touchcancel",()=>{y0=null;g.classList.remove("drag");g.style.transform=""});g.addEventListener("touchend",e=>{g.classList.remove("drag");g.style.transform="";if(y0!==null){const d=e.changedTouches[0].clientY-y0;if(d>60)apHide(true)}y0=null},{passive:true})}
+$("apX").onclick=e=>{e.stopPropagation();apHide(true)};
+{let y0=null,t0=0,d=0,mv=false;const g=$("apl");
+g.addEventListener("touchstart",e=>{mv=false;if(e.target.closest(".apr"))return;y0=e.touches[0].clientY;t0=Date.now();d=0},{passive:true});
+g.addEventListener("touchmove",e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);if(d>6){mv=true;g.classList.add("drag");e.cancelable&&e.preventDefault()}if(mv)g.style.transform="translateY("+d+"px)"},{passive:false});
+const fin=ok=>{if(y0===null)return;y0=null;g.classList.remove("drag");g.style.transform="";if(ok&&mv&&(d>24||(d>10&&Date.now()-t0<250)))apHide(true)};
+g.addEventListener("touchend",()=>fin(true));g.addEventListener("touchcancel",()=>fin(false));
+g.addEventListener("click",e=>{if(mv){mv=false;e.stopPropagation();e.preventDefault()}},true)}
 const _updAudUI=updAudUI;
 updAudUI=function(){_updAudUI();if(AP.b<0)return;$("apl").classList.toggle("playing",!AP.el.paused);const el=AP.el,T=atm(AP.b,AP.c),d=el.duration||(T&&T[0])||0;
   $("apRef").textContent=BOOKS[AP.b].toUpperCase()+" "+(AP.c+1);
