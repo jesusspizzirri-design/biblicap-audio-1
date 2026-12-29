@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
   var bs=document.querySelectorAll(".dev button"),v=document.getElementById("v");
   function pick(k,play){if(!C[k])k="android";
     for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-d")===k?"true":"false");
-    if(v.getAttribute("data-k")!==k){v.setAttribute("data-k",k);v.poster="tut-"+k+"-2.jpg";v.src="tut-"+k+"-2.mp4";if(play){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+    if(v.getAttribute("data-k")!==k){v.setAttribute("data-k",k);var n=k==="iphone"?"-3":"-2";v.poster="tut-"+k+n+".jpg";v.src="tut-"+k+n+".mp4";if(play){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
     document.getElementById("cap").textContent=C[k];
     try{history.replaceState(null,"","#"+k)}catch(e){}}
   for(var i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){pick(this.getAttribute("data-d"),true)});

@@ -2716,12 +2716,40 @@ openLove=v("love",openLove,id=>id);openStudy=v("study",openStudy,i=>i.ref);openC
 (function(){
   if(!("serviceWorker" in navigator)||location.protocol!=="https:"&&location.hostname!=="localhost")return;
   navigator.serviceWorker.register("sw.js").catch(function(){});
+  var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(navigator.platform||"")&&navigator.maxTouchPoints>1);
   var standalone=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
-  if(standalone){setTimeout(function(){
-    var f=["rv1960","ntv","tla","nvi","dhh","gloss","topics","xref"].map(function(n){return "data/"+n+".js.gz"});
-    for(var i=1;i<=13;i++){f.push("maps/"+i+".jpg");f.push("maps/"+i+"_.jpg")}
-    navigator.serviceWorker.ready.then(function(){f.reduce(function(p,u){return p.then(function(){return fetch(u).catch(function(){})})},Promise.resolve())});
-  },8000)}
+  var quiere=/[?&]instalar/.test(location.search);
+  if(quiere)try{history.replaceState(history.state,"",location.pathname)}catch(e){}
+  var f=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+  ["rv1960","ntv","tla","nvi","dhh","gloss","topics","xref","atms_rv1960","atms_ntv","atms_tla","atms_nvi","atms_dhh"].forEach(function(n){f.push("data/"+n+".js.gz")});
+  for(var i=1;i<=11;i++){f.push("maps/"+i+".jpg");f.push("maps/"+i+"_.jpg")}
+  /* guarda todo lo que falte; avisa el avance */
+  function guardar(av){return caches.open("biblia-v1").then(function(c){
+    return Promise.all(f.map(function(u){return c.match(u,{ignoreSearch:true}).then(function(m){return m?null:u})})).then(function(r){
+      var q=r.filter(Boolean),faltan=q.length,hechos=f.length-faltan,mal=0;if(!faltan)return "ya";av(hechos/f.length);
+      function uno(){var u=q.shift();if(!u)return Promise.resolve();
+        return fetch(u).then(function(x){if(!x.ok)throw 0;return c.put(u,x)}).then(function(){hechos++;av(hechos/f.length)},function(){mal++}).then(uno)}
+      return Promise.all([uno(),uno(),uno()]).then(function(){return mal?"mal":"ok"})})})}
+  function todo(av,fin){guardar(av).then(function(r){fin(r);if(r==="mal")window.addEventListener("online",function(){todo(av,fin)},{once:true})}).catch(function(){fin("mal")});
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(function(){})}catch(e){}}
+  var css=document.createElement("style");css.textContent='#ins{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;font-family:Roboto,system-ui,sans-serif}#ins .in{width:100%;max-width:480px;background:#1f1f1f;color:#fff;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));position:relative;max-height:92vh;overflow:auto;animation:insU .3s ease-out}@keyframes insU{from{transform:translateY(100%)}}@media(prefers-reduced-motion:reduce){#ins .in{animation:none}}#ins h3{margin:0 48px 16px 0;font-size:21px;line-height:1.25}#ins .p{display:flex;align-items:center;gap:14px;background:#2c2c2c;border-radius:14px;padding:13px 16px;margin-bottom:8px;font-size:17px;line-height:1.3}#ins .p svg{width:27px;height:27px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#ins .p small{display:block;font-size:14px;color:#b4b4b4;margin-top:2px}#ins .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;color:#fff;padding:11px}#ins .x svg{width:22px;height:22px;stroke:#fff;stroke-width:2;stroke-linecap:round}#ins .b{display:block;width:100%;text-align:center;height:52px;border:0;border-radius:14px;background:#fff;color:#000;font:600 17px Roboto,system-ui,sans-serif}.gb{height:5px;border-radius:3px;background:#444;overflow:hidden;margin-top:9px}.gb i{display:block;height:100%;width:0;background:#fff;transition:width .3s}#ins .g{margin-top:18px;font-size:15px;color:#d0d0d0}#gp{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:8000;background:#2c2c2c;color:#fff;border-radius:14px;padding:13px 16px;font:500 15px Roboto,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:none}';
+  var LISTO="Listo para usar sin internet",MAL="No se pudo guardar todo. Se sigue al volver la conexión.";
+  function tx(p){return "Guardando para usar sin internet: "+Math.round(p*100)+" %"}
+  if(standalone){setTimeout(function(){var g=null;
+    todo(function(p){if(!g){document.head.appendChild(css);g=document.createElement("div");g.id="gp";g.setAttribute("role","status");g.innerHTML='<span></span><div class="gb"><i></i></div>';document.body.appendChild(g)}g.style.display="";g.firstChild.textContent=tx(p);g.querySelector("i").style.width=p*100+"%"},
+      function(r){if(!g)return;if(r==="ok")g.querySelector("i").style.width="100%";g.firstChild.textContent=r==="mal"?MAL:LISTO;setTimeout(function(){g.style.display="none"},r==="mal"?5000:3000)})},1500);return}
+  if(!quiere||!ios)return;
+  document.head.appendChild(css);
+  var d=document.createElement("div"),dentro=!/Safari\//.test(ua);d.id="ins";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","insT");
+  d.innerHTML='<div class="in"><h3 id="insT">Instalar en iPhone</h3><button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'+(dentro?
+    '<div class="p">Abrí esta página en Safari para instalarla.</div><button class="b">Copiar link</button>':
+    '<div class="p">'+'<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg>'+'<span>Tocá Compartir<small>Si no lo ves, está en el menú ···</small></span></div><div class="p">'+'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4.500"/><path d="M12 8v8M8 12h8"/></svg>'+'<span>Elegí Agregar a inicio</span></div><div class="p"><svg viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.500"/></svg><span>Tocá Agregar</span></div><div class="g" role="status"><span></span><div class="gb"><i></i></div></div>')+'</div>';
+  document.body.appendChild(d);
+  function cerrar(){d.remove()}
+  d.querySelector(".x").onclick=cerrar;d.onclick=function(e){if(e.target===d)cerrar()};
+  if(dentro){d.querySelector(".b").onclick=function(){var b=this,u=location.origin+location.pathname+"?instalar";(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent="Link copiado"},function(){b.textContent=u.replace("https://","")})};return}
+  var g=d.querySelector(".g"),t=g.querySelector("span"),b=g.querySelector("i");t.textContent=tx(0);
+  todo(function(p){t.textContent=tx(p);b.style.width=p*100+"%"},function(r){if(r!=="mal")b.style.width="100%";t.textContent=r==="mal"?MAL:LISTO});
 })();
 </script>
 </body>
