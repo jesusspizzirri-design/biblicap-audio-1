@@ -1,0 +1,27 @@
+/app/data/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+  Access-Control-Allow-Origin: *
+
+/app/sw.js
+  Cache-Control: no-cache
+
+/app/maps/*
+  Cache-Control: public, max-age=2592000
+
+/icon.png
+  Cache-Control: public, max-age=604800
+
+/tut-*
+  Cache-Control: public, max-age=604800
+
+/Biblia.apk
+  Content-Disposition: attachment; filename="Biblia.apk"
+  Content-Type: application/vnd.android.package-archive
+
+/Biblia.exe
+  Content-Disposition: attachment; filename="Biblia.exe"
+  Content-Type: application/octet-stream
+
+/Biblia-Mac.zip
+  Content-Disposition: attachment; filename="Biblia-Mac.zip"
+  Content-Type: application/zip

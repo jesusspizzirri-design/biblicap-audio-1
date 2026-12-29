@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblia</title>
+<link rel="icon" href="icon.png">
+<link rel="prefetch" href="app/">
+<link rel="prefetch" href="tutoriales.html">
+<meta name="theme-color" content="#0e1013">
+<meta name="description" content="Biblia sin conexión y sin publicidad para Android, iPhone, Windows, Mac y el navegador.">
+<style>
+:root{--bg:#0e1013;--surf:#161920;--surf2:#1d212a;--bd:#272c36;--acc:#8d6e63;--tx:#edeff3;--mu:#949ba7}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:440px;margin:0 auto;padding:48px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center}
+.icon{width:76px;height:76px;border-radius:18px}
+h1{font-size:28px;margin:14px 0 2px;font-weight:700}
+.tag{color:var(--mu);font-size:14.5px;margin:0}
+.lbl{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-align:center;margin:28px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border-radius:14px;background:var(--surf);border:1px solid var(--bd)}
+.seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:0;border-radius:10px;background:none;color:var(--mu);font:600 13.5px/1.2 inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
+.seg button svg{width:22px;height:22px}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.actions{display:flex;flex-direction:column;gap:10px;margin:14px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;text-align:center;text-decoration:none;font-weight:600;font-size:16px;font-family:inherit;padding:14px;border-radius:12px;border:1px solid var(--bd);color:var(--tx);background:var(--surf);cursor:pointer;line-height:1.25}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;flex-direction:column;gap:2px}
+.btn.primary small{font-weight:500;font-size:12.5px;opacity:.85}
+.btn:hover{background:var(--surf2)}.btn.primary:hover{filter:brightness(1.08);background:var(--acc)}
+.seg button:hover{color:var(--tx)}
+@media(min-width:760px){
+ .wrap{max-width:720px;padding-top:9vh}
+ .icon{width:96px;height:96px;border-radius:22px}
+ h1{font-size:38px}.tag{font-size:17px}
+ .lbl{font-size:13.5px;margin-top:40px}
+ .seg{gap:8px;padding:6px}.seg button{font-size:15px;padding:14px 4px;gap:6px}.seg button svg{width:26px;height:26px}
+ .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ .btn{min-height:88px;font-size:16.5px}
+ .actions .btn:not(.primary){flex-direction:column;gap:8px}.actions .btn:not(.primary) svg{width:24px;height:24px}
+ .btn.primary{grid-column:1/-1;min-height:92px;font-size:20px}.btn.primary small{font-size:14px}
+}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#272c36;color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <img class="icon" src="icon.png" alt="Biblia" width="76" height="76">
+    <h1>Biblia</h1>
+    <p class="tag">Sin conexión y sin publicidad.</p>
+  </div>
+  <div class="lbl" id="segLbl">Elegí tu dispositivo</div>
+  <div class="seg" role="group" aria-labelledby="segLbl">
+    <button type="button" data-d="android" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Android</button>
+    <button type="button" data-d="iphone" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 4.5h3"/></svg>iPhone</button>
+    <button type="button" data-d="windows" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Windows</button>
+    <button type="button" data-d="mac" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1 20h22"/></svg>Mac</button>
+  </div>
+  <div class="actions">
+    <a class="btn primary" id="dl" href="https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.apk" download="Biblia.apk"><span id="dlT">Descargar para Android</span><small id="dlS">Biblia.apk · 8,7 MB</small></a>
+    <a class="btn" href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Abrir en el navegador</a>
+    <button class="btn" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir la página</button>
+    <a class="btn" id="tut" href="tutoriales.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Ver tutoriales</a>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  var D={
+    android:{t:"Descargar para Android",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.apk",s:"Biblia.apk · 8,7 MB"},
+    windows:{t:"Descargar para Windows",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.exe",s:"Biblia.exe · 4 MB · Windows 10 y 11"},
+    mac:{t:"Descargar para Mac",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia-Mac.zip",s:"Biblia-Mac.zip · 3 MB · macOS 10.15 o superior"},
+    iphone:{t:"Usar en iPhone",f:"app/",s:"Se abre en Safari, sin instalar nada",web:true}
+  };
+  var bs=document.querySelectorAll(".seg button"),dl=document.getElementById("dl");
+  function pick(k){var d=D[k];if(!d)return;
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-d")===k?"true":"false");
+    dl.href=d.f;document.getElementById("tut").href="tutoriales.html#"+k;if(d.web)dl.removeAttribute("download");else dl.setAttribute("download",d.f.replace(/^.*\//,""));document.getElementById("dlT").textContent=d.t;document.getElementById("dlS").textContent=d.s;}
+  for(var i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){pick(this.getAttribute("data-d"))});
+  var ua=navigator.userAgent||"",pf=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||"";
+  if(/Android/i.test(ua))pick("android");
+  else if(/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(pf)&&navigator.maxTouchPoints>1))pick("iphone");
+  else if(/Win/i.test(pf)||/Windows/i.test(ua))pick("windows");
+  else if(/Mac/i.test(pf)&&!(navigator.maxTouchPoints>1))pick("mac");
+  var t=document.getElementById("toast"),tm;
+  function toast(m){t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){t.classList.remove("on")},2200)}
+  function copyLink(u){
+    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(u);
+    return new Promise(function(ok,ko){var t=document.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();try{document.execCommand("copy")?ok():ko()}catch(e){ko(e)}t.remove()});
+  }
+  document.getElementById("share").addEventListener("click",function(){
+    var url=location.origin+location.pathname.replace(/index\.html$/,"");
+    copyLink(url).then(function(){toast("Link copiado")},function(){toast(url)});
+  });
+})();
+</script>
+</body></html>
