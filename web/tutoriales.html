@@ -3,37 +3,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutoriales · Biblia</title>
 <link rel="icon" href="icon.png">
-<meta name="theme-color" content="#0e1013">
+<meta name="theme-color" content="#000000">
 <style>
-:root{--bg:#0e1013;--surf:#161920;--surf2:#1d212a;--bd:#272c36;--acc:#8d6e63;--tx:#edeff3;--mu:#949ba7}
+@font-face{font-family:Literata;src:url(literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{--bg:#000;--surf:#151515;--surf2:#202020;--bd:#2e2e2e;--tx:#ececec;--mu:#a0a0a0;--strong:#fff}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
-.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;height:60px;padding:0 10px;background:var(--bg);border-bottom:1px solid var(--bd)}
-.back{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;color:var(--tx);text-decoration:none}
-.back:hover{background:var(--surf2)}.back svg{width:24px;height:24px}
-.top h1{font-size:19px;margin:0;font-weight:700}
-.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 40px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border-radius:14px;background:var(--surf);border:1px solid var(--bd);max-width:560px;margin:0 auto}
-.seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:0;border-radius:10px;background:none;color:var(--mu);font:600 13.5px/1.2 inherit;font-family:inherit;cursor:pointer}
-.seg button svg{width:22px;height:22px}.seg button:hover{color:var(--tx)}
-.seg button[aria-pressed="true"]{background:var(--acc);color:#fff}
-.player{margin:16px auto 0;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--bd);display:flex;justify-content:center;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px)}
-.player video{display:block;height:100%;width:100%;aspect-ratio:9/16;object-fit:contain;background:#000}
-.cap{text-align:center;color:var(--mu);font-size:14.5px;margin:12px 0 0}
-@media(min-width:760px){
- .top{height:66px;padding:0 max(14px,calc(50% - 590px))}.top h1{font-size:21px}
- .seg button{font-size:15px;padding:12px 4px}
- .player{aspect-ratio:16/9;max-height:calc(100vh - 230px)}
- .player video{width:auto;height:100%}
-}
+body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.dev{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd)}
+.dev button{height:46px;color:var(--mu);font-size:15px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dev button:hover{color:var(--strong)}
+.dev button[aria-pressed="true"]{color:var(--strong);border-color:var(--strong)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.top{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:22px 20px 10px 8px}
+.back{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--strong);flex:none}.back svg{width:24px;height:24px}
+.top h1{font-family:Literata,Georgia,serif;font-weight:600;font-size:34px;letter-spacing:-.025em;line-height:1.1;margin:0;color:var(--strong)}
+.wrap{max-width:1180px;margin:0 auto;padding:6px 20px 40px}.dev{max-width:480px}
+.player{margin:20px auto 0;background:#0a0a0a;border-radius:18px;overflow:hidden;border:1px solid var(--bd);display:flex;justify-content:center;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}
+.player video{display:block;height:100%;width:100%;object-fit:contain;background:#0a0a0a}
+.cap{display:none}
+@media(min-width:760px){.top{padding:30px 40px 10px 28px}.top h1{font-size:44px}.wrap{padding:6px 40px 40px}.player{aspect-ratio:16/9;max-height:calc(100vh - 200px)}.player video{width:auto}}
 </style></head><body>
 <div class="top"><a class="back" id="back" href="./" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Tutoriales</h1></div>
 <div class="wrap">
-  <div class="seg" role="group" aria-label="Dispositivo">
-    <button type="button" data-d="android" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Android</button>
-    <button type="button" data-d="iphone" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 4.5h3"/></svg>iPhone</button>
-    <button type="button" data-d="windows" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>PC</button>
-    <button type="button" data-d="mac" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1 20h22"/></svg>Mac</button>
+  <div class="dev" role="group" aria-label="Dispositivo">
+<button type="button" data-d="android" aria-pressed="true">Android</button><button type="button" data-d="iphone" aria-pressed="false">iPhone</button><button type="button" data-d="windows" aria-pressed="false">Windows</button><button type="button" data-d="mac" aria-pressed="false">Mac</button>
   </div>
   <div class="player"><video id="v" controls playsinline preload="metadata"></video></div>
   <p class="cap" id="cap"></p>
@@ -41,7 +36,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 <script>
 (function(){
   var C={android:"Cómo instalar Biblia en Android",iphone:"Cómo usar Biblia en iPhone",windows:"Cómo instalar Biblia en una PC con Windows",mac:"Cómo instalar Biblia en una Mac"};
-  var bs=document.querySelectorAll(".seg button"),v=document.getElementById("v");
+  var bs=document.querySelectorAll(".dev button"),v=document.getElementById("v");
   function pick(k,play){if(!C[k])k="android";
     for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-d")===k?"true":"false");
     if(v.getAttribute("data-k")!==k){v.setAttribute("data-k",k);v.poster="tut-"+k+".jpg";v.src="tut-"+k+".mp4";if(play){var p=v.play();if(p&&p.catch)p.catch(function(){})}}

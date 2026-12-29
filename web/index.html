@@ -3,95 +3,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Biblia</title>
 <link rel="icon" href="icon.png">
+<link rel="preload" href="literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="prefetch" href="app/">
-<link rel="prefetch" href="tutoriales.html">
-<meta name="theme-color" content="#0e1013">
-<meta name="description" content="Biblia sin conexión y sin publicidad para Android, iPhone, Windows, Mac y el navegador.">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Biblia gratis, con audiolibro, sin conexión y sin publicidad. Para Android, iPhone, Windows, Mac y el navegador.">
 <style>
-:root{--bg:#0e1013;--surf:#161920;--surf2:#1d212a;--bd:#272c36;--acc:#8d6e63;--tx:#edeff3;--mu:#949ba7}
+@font-face{font-family:Literata;src:url(literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{--bg:#000;--surf:#151515;--surf2:#202020;--bd:#2e2e2e;--tx:#ececec;--mu:#a0a0a0;--strong:#fff}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
-.wrap{max-width:440px;margin:0 auto;padding:48px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
-.hero{text-align:center;display:flex;flex-direction:column;align-items:center}
-.icon{width:76px;height:76px;border-radius:18px}
-h1{font-size:28px;margin:14px 0 2px;font-weight:700}
-.tag{color:var(--mu);font-size:14.5px;margin:0}
-.lbl{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-align:center;margin:28px 0 10px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border-radius:14px;background:var(--surf);border:1px solid var(--bd)}
-.seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:0;border-radius:10px;background:none;color:var(--mu);font:600 13.5px/1.2 inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
-.seg button svg{width:22px;height:22px}
-.seg button[aria-pressed="true"]{background:var(--acc);color:#fff}
-.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.actions{display:flex;flex-direction:column;gap:10px;margin:14px 0 0}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;text-align:center;text-decoration:none;font-weight:600;font-size:16px;font-family:inherit;padding:14px;border-radius:12px;border:1px solid var(--bd);color:var(--tx);background:var(--surf);cursor:pointer;line-height:1.25}
-.btn svg{width:20px;height:20px;flex:none}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;flex-direction:column;gap:2px}
-.btn.primary small{font-weight:500;font-size:12.5px;opacity:.85}
-.btn:hover{background:var(--surf2)}.btn.primary:hover{filter:brightness(1.08);background:var(--acc)}
-.seg button:hover{color:var(--tx)}
-@media(min-width:760px){
- .wrap{max-width:720px;padding-top:9vh}
- .icon{width:96px;height:96px;border-radius:22px}
- h1{font-size:38px}.tag{font-size:17px}
- .lbl{font-size:13.5px;margin-top:40px}
- .seg{gap:8px;padding:6px}.seg button{font-size:15px;padding:14px 4px;gap:6px}.seg button svg{width:26px;height:26px}
- .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
- .btn{min-height:88px;font-size:16.5px}
- .actions .btn:not(.primary){flex-direction:column;gap:8px}.actions .btn:not(.primary) svg{width:24px;height:24px}
- .btn.primary{grid-column:1/-1;min-height:92px;font-size:20px}.btn.primary small{font-size:14px}
-}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#272c36;color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.dev{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd)}
+.dev button{height:46px;color:var(--mu);font-size:15px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dev button:hover{color:var(--strong)}
+.dev button[aria-pressed="true"]{color:var(--strong);border-color:var(--strong)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.page{max-width:1180px;margin:0 auto;padding:36px 20px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.intro{display:flex;flex-direction:column}
+h1{font-family:Literata,Georgia,serif;font-weight:600;font-size:clamp(76px,25vw,112px);line-height:.95;letter-spacing:-.045em;color:var(--strong);margin:0 0 18px -.04em}
+.lead{font-family:Literata,Georgia,serif;font-size:20px;line-height:1.45;margin:0 0 30px;max-width:24em;text-wrap:balance}
+.dl{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:0 22px;min-height:66px;border-radius:14px;background:#fff;color:#000;text-decoration:none;font-size:18px;font-weight:700;transition:background .15s}
+.dl:hover{background:#dcdcdc}.dl:active{background:#c8c8c8}
+.dl small{font-size:14px;font-weight:500;color:#555;white-space:nowrap}
+.web{display:flex;align-items:center;justify-content:center;margin-top:10px;min-height:56px;border-radius:14px;border:1px solid #4a4a4a;text-decoration:none;font-size:17px;font-weight:600;color:var(--strong);transition:background .15s}
+.web:hover{background:var(--surf)}
+.more{display:flex;gap:28px;margin-top:10px}
+.more a,.more button{display:inline-flex;align-items:center;min-height:46px;font-size:15.5px;color:var(--mu);text-decoration:underline;text-decoration-color:#555;text-underline-offset:5px}
+.more a:hover,.more button:hover{color:var(--strong);text-decoration-color:currentColor}
+.show{display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 18px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;text-align:left;min-height:44px;font-family:Literata,Georgia,serif;font-size:21px;font-weight:500;color:#858585;transition:color .15s}
+.tabs button:hover,.tabs button[aria-selected="true"]{color:var(--strong)}
+.tabs span{display:none}
+.phone{position:relative;width:min(100%,340px);margin:0 auto;aspect-ratio:360/600;overflow:hidden;border:1px solid #444;border-bottom:0;border-radius:34px 34px 0 0;background:#1b1b1b;padding:9px 9px 0}
+.scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:26px 26px 0 0;background:#000}
+.scr img{position:absolute;inset:0;width:100%;height:auto;display:block;opacity:0;transition:opacity .28s}
+.scr img.on{opacity:1}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#000;font-size:15px;font-weight:600;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
+@media(min-width:900px){
+ .page{min-height:100vh;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:64px;padding:0 40px;align-items:stretch}
+ .intro{justify-content:center;padding:48px 0}
+ h1{font-size:148px;margin-bottom:22px}.lead{font-size:23px;margin-bottom:38px}
+ .show{flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:36px}
+ .phone{margin:0;flex:none;width:auto;height:min(calc(100vh - 56px),760px);aspect-ratio:378/749;order:1}
+ .tabs{order:2;flex-direction:column;align-self:center;gap:4px;margin:0;padding:0;overflow:visible;width:200px}
+ .tabs button{font-size:26px;padding:9px 0}
+ .tabs span{display:block;font:400 15px/1.4 Roboto,-apple-system,"Segoe UI",sans-serif;color:var(--mu);max-height:0;overflow:hidden;opacity:0;transition:max-height .25s,opacity .2s}
+ .tabs button[aria-selected="true"] span{max-height:70px;opacity:1}
+}
+@media(min-width:900px) and (max-width:1090px){.page{gap:36px;grid-template-columns:minmax(0,380px) minmax(0,1fr)}h1{font-size:122px}.tabs{width:140px}.show{gap:24px}.tabs button{font-size:22px}}
 </style></head><body>
-<div class="wrap">
-  <div class="hero">
-    <img class="icon" src="icon.png" alt="Biblia" width="76" height="76">
+<main class="page">
+  <section class="intro">
     <h1>Biblia</h1>
-    <p class="tag">Sin conexión y sin publicidad.</p>
-  </div>
-  <div class="lbl" id="segLbl">Elegí tu dispositivo</div>
-  <div class="seg" role="group" aria-labelledby="segLbl">
-    <button type="button" data-d="android" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Android</button>
-    <button type="button" data-d="iphone" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 4.5h3"/></svg>iPhone</button>
-    <button type="button" data-d="windows" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Windows</button>
-    <button type="button" data-d="mac" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1 20h22"/></svg>Mac</button>
-  </div>
-  <div class="actions">
-    <a class="btn primary" id="dl" href="https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.apk" download="Biblia.apk"><span id="dlT">Descargar para Android</span><small id="dlS">Biblia.apk · 8,7 MB</small></a>
-    <a class="btn" href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Abrir en el navegador</a>
-    <button class="btn" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir la página</button>
-    <a class="btn" id="tut" href="tutoriales.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Ver tutoriales</a>
-  </div>
-</div>
-<div id="toast"></div>
+    <p class="lead">Cinco versiones con audiolibro. Gratis, sin publicidad y sin conexión.</p>
+    <div class="dev" role="group" aria-label="Dispositivo">
+      <button type="button" data-d="android" aria-pressed="true">Android</button><button type="button" data-d="iphone" aria-pressed="false">iPhone</button><button type="button" data-d="windows" aria-pressed="false">Windows</button><button type="button" data-d="mac" aria-pressed="false">Mac</button>
+    </div>
+    <a class="dl" id="dl" href="https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.apk" download="Biblia.apk"><span id="dlT">Descargar</span><small id="dlS">9 MB</small></a>
+    <a class="web" id="web" href="app/">Abrir en el navegador</a>
+    <div class="more"><a id="tut" href="tutoriales.html">Ver tutoriales</a><button id="share" type="button">Copiar link</button></div>
+  </section>
+  <section class="show" aria-label="La app">
+    <div class="tabs" role="tablist" aria-label="Pantallas de la app">
+      <button type="button" role="tab" data-s="leer" aria-selected="true">Leer<span>RVR1960, NVI, NTV, DHH y TLA</span></button>
+      <button type="button" role="tab" data-s="escuchar" aria-selected="false">Escuchar<span>Los 66 libros, versículo por versículo</span></button>
+      <button type="button" role="tab" data-s="comparar" aria-selected="false">Comparar<span>El mismo versículo en las cinco versiones</span></button>
+      <button type="button" role="tab" data-s="estudiar" aria-selected="false">Estudiar<span>Palabras en hebreo y griego, y mapas</span></button>
+      <button type="button" role="tab" data-s="memorizar" aria-selected="false">Memorizar<span>Completá las palabras que faltan</span></button>
+    </div>
+    <div class="phone"><div class="scr" id="scr"><img class="on" data-s="leer" src="img/leer.webp" width="720" height="1480" alt="Juan 3 en la pantalla de lectura"></div></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
 <script>
 (function(){
   var D={
-    android:{t:"Descargar para Android",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.apk",s:"Biblia.apk · 8,7 MB"},
-    windows:{t:"Descargar para Windows",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.exe",s:"Biblia.exe · 4 MB · Windows 10 y 11"},
-    mac:{t:"Descargar para Mac",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia-Mac.zip",s:"Biblia-Mac.zip · 3 MB · macOS 10.15 o superior"},
-    iphone:{t:"Usar en iPhone",f:"app/",s:"Se abre en Safari, sin instalar nada",web:true}
+    android:{t:"Descargar",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.apk",s:"9 MB"},
+    windows:{t:"Descargar",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia.exe",s:"Windows 10 y 11"},
+    mac:{t:"Descargar",f:"https://jesusspizzirri-design.github.io/biblicap-audio-1/descargas/Biblia-Mac.zip",s:"macOS 10.15 o más"},
+    iphone:{t:"Abrir en Safari",f:"app/",s:"Sin instalar",web:true}
   };
-  var bs=document.querySelectorAll(".seg button"),dl=document.getElementById("dl");
+  var $=function(i){return document.getElementById(i)},bs=document.querySelectorAll(".dev button"),dl=$("dl"),i;
   function pick(k){var d=D[k];if(!d)return;
     for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-d")===k?"true":"false");
-    dl.href=d.f;document.getElementById("tut").href="tutoriales.html#"+k;if(d.web)dl.removeAttribute("download");else dl.setAttribute("download",d.f.replace(/^.*\//,""));document.getElementById("dlT").textContent=d.t;document.getElementById("dlS").textContent=d.s;}
-  for(var i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){pick(this.getAttribute("data-d"))});
+    dl.href=d.f;if(d.web)dl.removeAttribute("download");else dl.setAttribute("download",d.f.replace(/^.*\//,""));
+    $("dlT").textContent=d.t;$("dlS").textContent=d.s;$("web").style.display=d.web?"none":"";$("tut").href="tutoriales.html#"+k}
+  for(i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){pick(this.getAttribute("data-d"))});
   var ua=navigator.userAgent||"",pf=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||"";
   if(/Android/i.test(ua))pick("android");
   else if(/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(pf)&&navigator.maxTouchPoints>1))pick("iphone");
   else if(/Win/i.test(pf)||/Windows/i.test(ua))pick("windows");
-  else if(/Mac/i.test(pf)&&!(navigator.maxTouchPoints>1))pick("mac");
-  var t=document.getElementById("toast"),tm;
+  else if(/Mac/i.test(pf))pick("mac");
+  var ts=document.querySelectorAll(".tabs button"),scr=$("scr"),im={leer:scr.firstElementChild},cur="leer";
+  function load(k){if(!im[k]){var m=new Image();m.alt=k;m.src="img/"+k+".webp";scr.appendChild(m);im[k]=m}return im[k]}
+  function show(k){cur=k;var m=load(k);
+    for(var i=0;i<ts.length;i++){var on=ts[i].getAttribute("data-s")===k;ts[i].setAttribute("aria-selected",on?"true":"false");if(on&&innerWidth<900){var p=ts[i].parentNode;p.scrollTo({left:ts[i].offsetLeft-p.clientWidth/2+ts[i].offsetWidth/2,behavior:"smooth"})}}
+    var go=function(){if(cur!==k)return;for(var x in im)im[x].classList.toggle("on",x===k)};
+    if(m.complete&&m.naturalWidth)requestAnimationFrame(go);else m.onload=go}
+  for(i=0;i<ts.length;i++)ts[i].addEventListener("click",function(){show(this.getAttribute("data-s"))});
+  window.addEventListener("load",function(){setTimeout(function(){for(var i=0;i<ts.length;i++)load(ts[i].getAttribute("data-s"))},600)});
+  var t=$("toast"),tm;
   function toast(m){t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){t.classList.remove("on")},2200)}
   function copyLink(u){
     if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(u);
-    return new Promise(function(ok,ko){var t=document.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();try{document.execCommand("copy")?ok():ko()}catch(e){ko(e)}t.remove()});
-  }
-  document.getElementById("share").addEventListener("click",function(){
-    var url=location.origin+location.pathname.replace(/index\.html$/,"");
-    copyLink(url).then(function(){toast("Link copiado")},function(){toast(url)});
-  });
+    return new Promise(function(ok,ko){var t=document.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();try{document.execCommand("copy")?ok():ko()}catch(e){ko(e)}t.remove()})}
+  $("share").addEventListener("click",function(){var url=location.origin+location.pathname.replace(/index\.html$/,"");copyLink(url).then(function(){toast("Link copiado")},function(){toast(url)})});
 })();
 </script>
 </body></html>
