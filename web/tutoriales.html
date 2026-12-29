@@ -4,6 +4,7 @@
 <title>Tutoriales · Biblia</title>
 <link rel="icon" href="icon.png">
 <meta name="theme-color" content="#000000">
+<meta property="og:type" content="website"><meta property="og:title" content="Cómo instalar Biblia"><meta property="og:description" content="Tutoriales para Android, iPhone, Windows y Mac."><meta property="og:url" content="https://biblicap.pages.dev/tutoriales.html"><meta property="og:image" content="https://biblicap.pages.dev/img/link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}html,body{margin:0}
 body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#ececec;background:#000;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -18,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .top h1{font-size:24px;line-height:1.2;margin:0 0 0 4px;color:#fff}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px 24px}.dev{max-width:560px;margin:0 auto}
 .player{margin:16px auto 0;text-align:center}
-.player video{display:inline-block;vertical-align:top;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);min-height:220px;background:#111;border-radius:18px}
+.player video{display:inline-block;vertical-align:top;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);background:#111;border-radius:18px}
 .cap{display:none}
 @media(max-height:480px){.dev button{height:46px;flex-direction:row}.dev svg{margin:0 6px 0 0}.top{padding-top:4px;padding-bottom:4px}.player video{max-height:calc(100vh - 20px)}}
 </style></head><body>
@@ -34,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
   var bs=document.querySelectorAll(".dev button"),v=document.getElementById("v");
   function pick(k,play){if(!C[k])k="android";
     for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-d")===k?"true":"false");
-    if(v.getAttribute("data-k")!==k){v.setAttribute("data-k",k);v.poster="tut-"+k+".jpg";v.src="tut-"+k+".mp4";if(play){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+    if(v.getAttribute("data-k")!==k){v.setAttribute("data-k",k);v.poster="tut-"+k+".jpg?v=2";v.src="tut-"+k+".mp4?v=2";if(play){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
     document.getElementById("cap").textContent=C[k];
     try{history.replaceState(null,"","#"+k)}catch(e){}}
   for(var i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){pick(this.getAttribute("data-d"),true)});
