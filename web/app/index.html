@@ -948,7 +948,12 @@ const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,ko)=>{try{const 
  async op(m,fn){const db=await this.open();return new Promise((ok,ko)=>{const tx=db.transaction("a",m);const q=fn(tx.objectStore("a"));tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>ko(tx.error)})},
  get(k){return this.op("readonly",s=>s.get(k))},put(k,v){return this.op("readwrite",s=>s.put(v,k))},del(k){return this.op("readwrite",s=>k?s.delete(k):s.clear())}};
 function isDl(b,c){const n=ANAME(b,c);if(AN){try{return Android.hasAudio(n)}catch(e){return false}}return !!ADL[n]}
-const AP={b:-1,c:-1,cur:-1,el:new Audio(),url:null,rate:1,scrollT:0,want:-1,stopAt:-1};
+const AP={b:-1,c:-1,cur:-1,el:new Audio(),url:null,rate:1,scrollT:0,want:-1,stopAt:-1,pos:{},tk:0,ld:null};
+const apKey=(v,b,c)=>v+":"+b+":"+c;
+function apSave(){if(AP.b<0)return;const k=apKey(AP.v,AP.b,AP.c),t=AP.want>=0?AP.want:AP.el.currentTime,d=AP.el.duration;if(t>0&&!(d&&t>d-1.5))AP.pos[k]=t;else delete AP.pos[k]}
+const apDiff=()=>AP.b!==S.book||AP.c!==S.ch||AP.v!==AVER();
+function apSync(){if(!$("s-reader").classList.contains("aud")||AP.b<0)return;if(!apDiff()){AP.cur=-1;audHi();return}
+  if(AP.el.paused&&!$("s-reader").classList.contains("aphid")&&atm(S.book,S.ch))audOpen(S.book,S.ch,null,false)}
 AP.el.preload="auto";
 const RATES=[0.8,1,1.25,1.5];
 function fmtT(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
@@ -957,10 +962,12 @@ async function audSrc(b,c){const n=ANAME(b,c);
   if(ADL[n]){try{const bl=await IDB.get(n);if(bl){if(AP.url)URL.revokeObjectURL(AP.url);AP.url=URL.createObjectURL(bl);return AP.url}}catch(e){}delete ADL[n];saveADL()}
   return AURL(b,c)}
 async function audOpen(b,c,v,autoplay=true,vEnd){
-  AP.stopAt=-1;AP.v=AVER();
+  const nv=AVER(),dif=AP.b!==b||AP.c!==c||AP.v!==nv;if(dif)apSave();
+  AP.stopAt=-1;AP.v=nv;const tk=++AP.tk;
   $("s-reader").classList.add("aud");$("s-reader").classList.remove("aphid");$("apl").classList.remove("mini");$("rspace").style.height="380px";
-  if(AP.b!==b||AP.c!==c){AP.b=b;AP.c=c;AP.cur=-1;clrAud();AP.el.src=await audSrc(b,c);AP.el.playbackRate=AP.rate}
-  const T=atm(b,c);AP.want=v!=null&&v>0&&T?T[1][v]:(v===0?0:-1);
+  if(dif){AP.b=b;AP.c=c;AP.cur=-1;AP.want=-1;clrAud();AP.el.pause();AP.ld=audSrc(b,c).then(u=>{if(AP.b===b&&AP.c===c&&AP.v===nv){AP.el.src=u;AP.el.playbackRate=AP.rate}})}
+  if(AP.ld){await AP.ld;if(tk!==AP.tk)return;AP.ld=null}
+  const T=atm(b,c);AP.want=v!=null&&v>0&&T?T[1][v]:(v===0?0:(dif?AP.pos[apKey(nv,b,c)]||0:-1));
   if(vEnd!=null&&T){const st=T[1][vEnd]||0;let e=-1;for(let k=vEnd+1;k<T[1].length;k++){if(T[1][k]>st){e=T[1][k];break}}AP.stopAt=e>0?e-0.05:(T[0]||1e9)}
   if(AP.want>=0){if(AP.el.readyState>=1){AP.el.currentTime=AP.want;AP.want=-1}}
   updAudUI();if(autoplay){const p=AP.el.play();if(p&&p.catch)p.catch(()=>{})}
@@ -1043,7 +1050,7 @@ function dmPaint(){if(S.screen==="audm")setTimeout(renderAudm,50);const G=$("dmG
   G.classList.toggle("del",DMDEL);
   if(DMDEL){$("dmInfo").innerHTML=`Tocá los capítulos que quieras <b>borrar</b>.${d?` <button class="dmx" id="dmDelAll">Borrar los ${d}</button>`:""}`;const x=$("dmDelAll");if(x)x.onclick=()=>{for(let c=0;c<n;c++)if(isDl(b,c))delAud(ANAME(b,c));dmPaint();updAudUI();updAudSet();toast("Audios borrados")};return}
   $("dmInfo").innerHTML=`<b>${d} de ${n}</b> descargado${d===1?"":"s"}${DQ.cur||DQ.q.length?" · descargando…":""}`}
-$("rAudio").onclick=()=>{if(!window[AUDV[AVER()]]){loadAtm(AVER()).then(()=>{if(window[AUDV[AVER()]])$("rAudio").onclick()});return}if(!atm(S.book,S.ch)){toast(BOOKS[S.book]+" todavía no tiene audio");return}if($("s-reader").classList.contains("aud")){apHide(!$("s-reader").classList.contains("aphid"));return}audOpen(S.book,S.ch,0)};
+$("rAudio").onclick=()=>{if(!window[AUDV[AVER()]]){loadAtm(AVER()).then(()=>{if(window[AUDV[AVER()]])$("rAudio").onclick()});return}if(!atm(S.book,S.ch)){toast(BOOKS[S.book]+" todavía no tiene audio");return}if($("s-reader").classList.contains("aud")&&!apDiff()){apHide(!$("s-reader").classList.contains("aphid"));return}audOpen(S.book,S.ch,null)};
 $("selPlay").onclick=()=>{const a=[...sel].sort((x,y)=>x-y);const v=a.length?a[0]:0;clearSel();audOpen(S.book,S.ch,v)};
 function updAudSet(){let c=0,b=0;if(AN){try{const p=Android.audioStats().split(",");c=+p[0];b=+p[1]}catch(e){}}else{for(const k in ADL){c++;b+=+ADL[k]||0}}
   $("audVal").textContent=c?c+(c===1?" capítulo":" capítulos")+" · "+(b/1048576).toFixed(b>1e7?0:1).replace(".",",")+" MB":"Ninguno"}
@@ -1070,7 +1077,7 @@ async function renderChapter(v,v2){
   el.innerHTML=AR.map((t,i)=>t?(TT[i]||[]).map(h=>(h[0]?`<div class="pt${h[1]?" mj":""}">${esc(h[0])}</div>`:"")+(h[2]?`<div class="pn">${esc(h[2])}</div>`:"")).join("")+verseHtml(t,i,AR):"").join("");
   el.querySelectorAll(".v").forEach(x=>x.onclick=()=>toggleSel(+x.dataset.i,x));
   setTimeout(rProg,0);setTimeout(rProg,120);
-  renderTabs();
+  renderTabs();setTimeout(apSync,60);
   const sc=$("rscroll");
   if(v!=null){let vv=v,t=null;while(vv>=0&&!(t=el.querySelector(`.v[data-i="${vv}"]`)))vv--;if(t)setTimeout(()=>sc.scrollTop=t.offsetTop-14,30);for(let k=v;k<=(v2!=null&&v2>v?v2:v);k++){const h=el.querySelector(`.v[data-i="${k}"]`);if(h){h.classList.add("hit");setTimeout(()=>h.classList.remove("hit"),2600)}}}
   else{const top=rTop;rTop=false;const x=top?0:RPOS[rposKey(S.ver,S.book,S.ch)];sc.scrollTop=0;rRestore(x>0?x:0)}
