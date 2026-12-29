@@ -222,6 +222,7 @@ input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:t
 #s-reader.aud .apl{transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s}#s-reader.aphid .apl,#s-reader.selon .apl{transform:translateY(calc(100% + 90px))!important;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s .32s}#s-reader.aud .apl.drag{transition:none}#s-reader.aphid #chText .v{opacity:1}
 #rAudio.hp{color:var(--strong);animation:hpb 1.2s ease-in-out infinite}#rAudio.hpp{color:var(--mu)}
 @keyframes hpb{50%{transform:scale(1.12)}}
+.amcur{padding:0 0 10px}#amBody .amrow{margin-left:0;margin-right:0}#amBody .sh{text-transform:none;font-size:16px;letter-spacing:0;color:var(--strong)}.amcur .dmg{max-height:none;overflow:visible}
 .dmc.gone{transform:scale(.6);opacity:0;transition:all .2s}
 #apBar{padding:12px 0!important;margin:-12px 0;cursor:pointer}#apBar.sk #apK{transform:translate(-50%,-50%) scale(1.35)}#apBar.sk #apF,#apBar.sk #apK{transition:none}
 #selPlay{display:none!important}
@@ -1023,7 +1024,8 @@ let DMDEL=false;
 function delAud(n){if(AN){try{Android.delAudio(n)}catch(e){}}else{IDB.del(n).catch(()=>{})}delete ADL[n];saveADL()}
 /* gestor de descargas por capítulo */
 const DQ={q:[],cur:null,b:-1,fail:0};
-function dqStart(b,c){const n=ANAME(b,c);if(isDl(b,c)||DQ.cur===n||DQ.q.some(x=>x[2]===n))return;DQ.q.push([b,c,n,AURL(b,c)]);dqNext();dmPaint()}
+function hasAud(n){if(AN){try{return Android.hasAudio(n)}catch(e){return false}}return !!ADL[n]}
+function dqStart(b,c,v){const n=ANAME(b,c,v);if(hasAud(n)||DQ.cur===n||DQ.q.some(x=>x[2]===n))return;DQ.q.push([b,c,n,AURL(b,c,v)]);dqNext();dmPaint()}
 function dqNext(){if(DQ.cur||!DQ.q.length)return;const [b,c,n,u]=DQ.q.shift();DQ.cur=n;dmPaint();
   if(AN){Android.dlAudio(u,n);return}
   fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>IDB.put(n,bl).then(()=>{ADL[n]=bl.size;saveADL();onAudioDl(n,true)})).catch(()=>onAudioDl(n,false))}
@@ -1042,7 +1044,7 @@ function openDlMgr(b,cur){DQ.b=b;const n=bible()[b].length;
     dqStart(b,c)};
   const cl=box.querySelector(".dacts");dmPaint();
   const obs=new MutationObserver(()=>{if(!$("dmGrid")){box.classList.remove("dmw");obs.disconnect()}});obs.observe(box,{childList:true,subtree:true})}
-function dmPaint(){if(S.screen==="audm")setTimeout(renderAudm,50);const G=$("dmGrid");if(!G)return;const b=DQ.b;let d=0;const n=bible()[b].length;
+function dmPaint(){if(S.screen==="audm")setTimeout(()=>{renderAudm();DBP&&DBP()},50);const G=$("dmGrid");if(!G)return;const b=DQ.b;let d=0;const n=bible()[b].length;
   G.querySelectorAll(".dmc").forEach(x=>{const c=+x.dataset.c,nm=ANAME(b,c),ok=isDl(b,c);if(ok)d++;
     x.classList.toggle("ok",ok);x.classList.toggle("busy",DQ.cur===nm);x.classList.toggle("wait",DQ.q.some(q=>q[2]===nm));x.classList.toggle("na",!atm(b,c))});
   const all=$("dmAll");if(all)all.style.display=d>=n||DMDEL?"none":"";
@@ -1873,26 +1875,26 @@ $("selMem").onclick=()=>{const P=selPack();clearSel();memShow(P)};
 
 /* gestionar audios */
 function audList(){const o={};for(const n in ADL){const m=n.match(/^(?:([a-z]+)-)?(\d\d)-(\d\d\d)\.m4a$/);if(!m)continue;const v=m[1]||"rv1960",b=+m[2]-1;(o[v]=o[v]||{});(o[v][b]=o[v][b]||[]).push(+m[3]-1)}return o}
-function renderAudm(){const L=audList();let tot=0,bytes=0;for(const n in ADL){tot++;bytes+=+ADL[n]>1?+ADL[n]:0}
-  let h='<div style="height:8px"></div>';
-  const vs=Object.keys(L).sort((a,b)=>(a===S.ver?-1:b===S.ver?1:0));
-  if(!vs.length)h+='<div class="stn" style="padding:24px 16px">No hay audios descargados.</div>';
-  vs.forEach(v=>{const vi=VERSIONS.find(x=>x.id===v)||{short:v};h+=`<div class="sh">${esc(vi.short)}</div>`;
-    Object.keys(L[v]).map(Number).sort((a,b)=>a-b).forEach(b=>{const cs=L[v][b].sort((x,y)=>x-y);
-      h+=`<div class="amrow" data-v="${v}" data-b="${b}"><div class="amt"><b>${esc(BOOKS[b])}</b><span>${cs.length} ${cs.length===1?"capítulo descargado":"capítulos descargados"}</span></div><svg class="i" style="opacity:.5"><use href="#i-next"/></svg></div>`})});
-  $("amBody").innerHTML=h;
-  if($("amAll"))$("amAll").onclick=()=>openDlg("Borrar todos los audios",`<p class="stn">Se borran los ${tot} capítulos descargados. Vas a poder escucharlos online o descargarlos de nuevo.</p>`,[{t:"Cancelar"},{t:"Borrar todos",fn:()=>{if(AN){try{Android.delAudio("")}catch(e){}}else{IDB.del().catch(()=>{})}ADL={};saveADL();renderAudm();updAudUI();updAudSet();toast("Audios borrados")}}])}
-$("amBody").onclick=e=>{const r=e.target.closest(".amrow");if(!r)return;const v=r.dataset.v,b=+r.dataset.b,L=audList();
-  if(e.target.closest(".amdel")){(L[v]&&L[v][b]||[]).forEach(c=>delAud(ANAME(b,c,v)));renderAudm();updAudUI();updAudSet();toast("Audios de "+BOOKS[b]+" borrados");return}
-  openDlBook(v,b)};
-function openDlBook(v,b){const paint=()=>{const cs=(audList()[v]||{})[b]||[];const G=$("dbGrid");if(!G)return;
-    if(!cs.length){closeDlg();renderAudm();return}
-    $("dbInfo").innerHTML=`<b>${cs.length}</b> descargado${cs.length===1?"":"s"}`;
-    G.innerHTML=cs.sort((x,y)=>x-y).map(c=>`<button class="dmc ok" data-c="${c}">${c+1}</button>`).join("")};
-  const vi=VERSIONS.find(x=>x.id===v)||{short:v};
+let DBP=null,AMB=null;
+function amChs(v,b){const n=bible()[b].length;let d=0;const h=Array.from({length:n},(_,c)=>{const nm=ANAME(b,c,v),ok=hasAud(nm);if(ok)d++;return `<button class="dmc${ok?" ok":""}${DQ.cur===nm?" busy":""}${DQ.q.some(q=>q[2]===nm)?" wait":""}" data-c="${c}">${c+1}</button>`}).join("");
+  return {h,t:`<b>${d} de ${n}</b> descargados`}}
+function amTap(v,b,x){const c=+x.dataset.c,nm=ANAME(b,c,v),q=DQ.q.findIndex(y=>y[2]===nm);
+  if(DQ.cur===nm)return;
+  if(q>=0){DQ.q.splice(q,1);dmPaint();return}
+  if(hasAud(nm)){delAud(nm);updAudUI();updAudSet();x.classList.remove("ok");dmPaint();toast("Capítulo "+(c+1)+" borrado");return}
+  dqStart(b,c,v)}
+function renderAudm(){if(!bible())return;const L=audList(),cv=AMB?AMB.v:AVER(),cb=AMB?AMB.b:S.book,sn=v=>(VERSIONS.find(x=>x.id===v)||{short:v}).short,A=amChs(cv,cb);
+  let h=`<div class="sh">${esc(BOOKS[cb])} · ${esc(sn(cv))}</div><div class="amcur"><div class="dmi">${A.t}</div><div class="dmg">${A.h}</div></div>`;
+  Object.keys(L).sort((a,b)=>(a===S.ver?-1:b===S.ver?1:0)).forEach(v=>{const bs=Object.keys(L[v]).map(Number).filter(b=>!(v===cv&&b===cb)).sort((a,b)=>a-b);if(!bs.length)return;
+    h+=`<div class="sh">${esc(sn(v))}</div>`;
+    bs.forEach(b=>{h+=`<div class="amrow" data-v="${v}" data-b="${b}"><div class="amt"><b>${esc(BOOKS[b])}</b><span>${L[v][b].length} de ${bible()[b].length} descargados</span></div><svg class="i" style="opacity:.5"><use href="#i-next"/></svg></div>`})});
+  $("amBody").innerHTML=h}
+$("amBody").onclick=e=>{const x=e.target.closest(".dmc");if(x){amTap(AMB.v,AMB.b,x);return}const r=e.target.closest(".amrow");if(r)openDlBook(r.dataset.v,+r.dataset.b)};
+function openDlBook(v,b){const vi=VERSIONS.find(x=>x.id===v)||{short:v};
   openDlg("Audio de "+BOOKS[b]+" · "+vi.short,`<div class="dmi" id="dbInfo"></div><div class="dmg" id="dbGrid"></div>`,[{t:"Cerrar",fn:renderAudm}]);
-  paint();$("dbGrid").onclick=e=>{const x=e.target.closest(".dmc");if(!x)return;delAud(ANAME(b,+x.dataset.c,v));updAudUI();updAudSet();x.classList.add("gone");setTimeout(paint,200)}}
-function openAudm(){renderAudm();nav("audm")}
+  DBP=()=>{const G=$("dbGrid");if(!G){DBP=null;return}const A=amChs(v,b),y=G.scrollTop;$("dbInfo").innerHTML=A.t;G.innerHTML=A.h;G.scrollTop=y};
+  DBP();$("dbGrid").onclick=e=>{const x=e.target.closest(".dmc");if(x)amTap(v,b,x)}}
+function openAudm(){AMB=$("s-reader").classList.contains("aud")&&AP.b>=0&&S.screen==="reader"?{v:AP.v||AVER(),b:AP.b}:{v:AVER(),b:S.book};renderAudm();nav("audm")}
 $("apMg").onclick=e=>{e.stopPropagation();openAudm()};
 on($("amBack"),()=>goBack());
 
