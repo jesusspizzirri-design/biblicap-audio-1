@@ -218,7 +218,7 @@ input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:t
 #rpBook{min-width:0;flex:0 1 auto;font:700 18px Roboto,system-ui,sans-serif;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0!important;text-align:left;background:none}
 #rBar #rpVer{flex:none;width:34px;height:34px;padding:0!important;margin:0 3px;border:1.5px solid var(--tx);border-radius:8px;font:800 10.5px/1 Roboto,system-ui,sans-serif;color:var(--tx);background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.2px}
 #rpVer:active,#rpBook:active{opacity:.6}
-#rBar #rpBk{margin-left:2px}
+#rBar #rpBk{margin-left:2px}#rBar{-webkit-text-size-adjust:none;text-size-adjust:none}#rBar #rpBook{text-overflow:clip}
 #s-reader.aud .apl{transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s}#s-reader.aphid .apl,#s-reader.selon .apl{transform:translateY(calc(100% + 90px))!important;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.2,.85,.25,1),visibility 0s .32s}#s-reader.aud .apl.drag{transition:none}
 #rAudio.hp{color:var(--strong);animation:hpb 1.2s ease-in-out infinite}#rAudio.hpp{color:var(--mu)}
 @keyframes hpb{50%{transform:scale(1.12)}}
@@ -1087,6 +1087,14 @@ function updBm(){$("rBm").innerHTML=ico("bookmark",BM[bmKey()]?"fill":"");updChN
 const chKey=()=>S.book+":"+S.ch;
 function chNote(){return NOTES.find(n=>n.ch===chKey())}
 function updChNote(){fitRTitle()}
+const BKAB=["Gén.","Éx.","Lev.","Núm.","Deut.","Jos.","Jue.","Rut","1 Sam.","2 Sam.","1 Rey.","2 Rey.","1 Cró.","2 Cró.","Esd.","Neh.","Est.","Job","Sal.","Prov.","Ecl.","Cant.","Isa.","Jer.","Lam.","Ezeq.","Dan.","Os.","Joel","Amós","Abd.","Jon.","Miq.","Nah.","Hab.","Sof.","Hag.","Zac.","Mal.","Mat.","Mar.","Luc.","Juan","Hech.","Rom.","1 Cor.","2 Cor.","Gál.","Ef.","Fil.","Col.","1 Tes.","2 Tes.","1 Tim.","2 Tim.","Tito","Filem.","Heb.","Sant.","1 Ped.","2 Ped.","1 Juan","2 Juan","3 Juan","Jud.","Apoc."];
+/* el libro y el capítulo se ven siempre enteros: achica la letra y, si no alcanza, abrevia */
+function fitRef(){const e=$("rpBook"),v=$("rpVer");if(!e.offsetParent)return;
+  const go=(t,a,z)=>{e.textContent=t;for(let f=a;f>=z;f--){e.style.fontSize=f+"px";const r=document.createRange();r.selectNodeContents(e);if(r.getBoundingClientRect().width<=e.getBoundingClientRect().width+.3)return true}return false};
+  go(BOOKS[S.book]+" "+(S.ch+1),18,13)||go(BKAB[S.book]+" "+(S.ch+1),18,8);
+  for(let f=10.5;f>=5;f-=.5){v.style.fontSize=f+"px";if(v.scrollWidth<=v.clientWidth)break}}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(window.__BIBLE&&S.book>=0)fitRef()}).observe($("rBar"));
+document.fonts&&document.fonts.ready.then(()=>fitRef());
 function fitRTitle(){const e=$("rTitle");let f=18;e.style.fontSize=f+"px";while(f>12&&e.scrollWidth>e.clientWidth){f--;e.style.fontSize=f+"px"}}
 function openChNote(){const n=chNote();if(n){openNoteEditor(n.id);return}
   const t=Date.now(),ti=BOOKS[S.book]+" "+(S.ch+1);curNote={id:t,title:ti,autoTitle:ti,ch:chKey(),text:"",html:"",t,u:t,pin:false,isNew:true};showNoteEditor();setTimeout(()=>{ed.focus()},60)}
@@ -1095,7 +1103,7 @@ async function renderChapter(v,v2){
   rposCapture();rVis=false;
   if(!bible()){$("chText").textContent="Cargando…";await loadVer(S.ver)}
   const B=bible();if(S.ch>=B[S.book].length)S.ch=B[S.book].length-1;
-  $("rTitle").textContent=BOOKS[S.book];$("rpBook").textContent=BOOKS[S.book]+" "+(S.ch+1);$("rpVer").textContent=vinfo().short.replace("RVR1960","RVR");markRead(S.book,S.ch);{const ha=!!atm(S.book,S.ch);$("rAudio").style.display="";$("rAudio").classList.toggle("noau",!ha);$("selPlay").style.display="none";$("selbar").querySelector(".acts").style.gridTemplateColumns="repeat(4,1fr)"}$("rSub").textContent="Capítulo "+(S.ch+1)+" · "+vshort();updBm();
+  $("rTitle").textContent=BOOKS[S.book];$("rpBook").textContent=BOOKS[S.book]+" "+(S.ch+1);$("rpBook").setAttribute("aria-label",BOOKS[S.book]+" "+(S.ch+1));$("rpVer").textContent=vinfo().short.replace("RVR1960","RVR");fitRef();markRead(S.book,S.ch);{const ha=!!atm(S.book,S.ch);$("rAudio").style.display="";$("rAudio").classList.toggle("noau",!ha);$("selPlay").style.display="none";$("selbar").querySelector(".acts").style.gridTemplateColumns="repeat(4,1fr)"}$("rSub").textContent="Capítulo "+(S.ch+1)+" · "+vshort();updBm();
   const el=$("chText"),AR=B[S.book][S.ch];
   const TT=(window.__TITLES&&window.__TITLES[S.ver]||{})[S.book+":"+S.ch]||{};
   el.innerHTML=AR.map((t,i)=>t?(TT[i]||[]).map(h=>(h[0]?`<div class="pt${h[1]?" mj":""}">${esc(h[0])}</div>`:"")+(h[2]?`<div class="pn">${esc(h[2])}</div>`:"")).join("")+verseHtml(t,i,AR):"").join("");
