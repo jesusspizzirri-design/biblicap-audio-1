@@ -621,9 +621,6 @@ body.novb .vbub,body.novb .vmenu,body.novb .vmask{display:none!important}
     <div class="sh">Lectura</div>
     <div class="group">
       <button class="srow" id="cfFs"><div class="ic"><svg class="i"><use href="#i-type"/></svg></div><div class="sx"><div class="s1">Tamaño de letra</div></div><div class="val" id="fsVal"></div></button>
-      <button class="srow" id="cfVer"><div class="ic"><svg class="i"><use href="#i-globe"/></svg></div><div class="sx"><div class="s1">Versión</div><div class="s2" id="cfVerName"></div></div><div class="ch"><svg class="i"><use href="#i-next"/></svg></div></button>
-      <button class="srow" id="cfVb"><div class="ic"><svg class="i"><use href="#i-globe"/></svg></div><div class="sx"><div class="s1">Botón de versiones</div></div><div class="sw" id="vbT"></div></button>
-      <button class="srow" id="cfVbSz"><div class="ic"><svg class="i"><use href="#i-plus"/></svg></div><div class="sx"><div class="s1">Tamaño del botón</div></div><div class="val" id="vbVal"></div></button>
     </div>
     <div id="ntGroup" style="display:none"><div class="sh">Recordatorio</div>
     <div class="group">
@@ -906,7 +903,7 @@ function dlgVersion(){
   openDlg("Versión",VERSIONS.map(v=>`<button class="rad${v.id===S.ver?" on":""}" data-v="${v.id}"><i></i>${esc(v.name)}</button>`).join(""),[{t:"Cerrar"}]);
   $("dbox").querySelectorAll(".rad").forEach(x=>x.onclick=()=>{closeDlg();setVer(x.dataset.v)});
 }
-$("cfVer").onclick=dlgVersion;
+
 async function setVer(v){
   S.ver=v;store.set("ver",v);await loadVer(v);
   const B=bible();if(S.ch>=B[S.book].length){S.ch=B[S.book].length-1;saveRead()}
@@ -916,7 +913,7 @@ async function setVer(v){
   else{rDirty=true;if(S.screen==="topic")openTopic(curTopic);else setTab(S.tab)}
   if($("q").value&&S.screen==="main"&&S.tab===3)doSearch();
 }
-function applyVerName(){document.querySelectorAll(".vbt").forEach(e=>e.textContent=vinfo().short.replace("RVR1960","RVR"));$("mSub").textContent=vinfo().name;$("cfVerName").textContent=vinfo().name;$("fsVal").textContent=S.fs}
+function applyVerName(){document.querySelectorAll(".vbt").forEach(e=>e.textContent=vinfo().short.replace("RVR1960","RVR"));$("mSub").textContent=vinfo().name;$("fsVal").textContent=S.fs}
 
 /* ---------- lector ---------- */
 function vlab(a,i){let j=i+1;while(j<a.length&&a[j]==="")j++;return j>i+1?(i+1)+"-"+j:""+(i+1)}
@@ -2607,15 +2604,7 @@ window.addEventListener("pagehide",()=>{if(S.screen==="note")persistNote()});
 
 /* ---------- extras ---------- */
 /* ---------- botón de versiones: tamaño y visibilidad ---------- */
-const VBS={62:"Pequeño",72:"Mediano",84:"Grande"};
-S.vbOn=store.get("vbon",true);S.vbSz=store.get("vbsz2",62);if(!VBS[S.vbSz])S.vbSz=62;
-function applyVb(){document.body.classList.toggle("novb",!S.vbOn);$("vbT").classList.toggle("on",S.vbOn);document.documentElement.style.setProperty("--vbs",S.vbSz+"px");$("vbVal").textContent=VBS[S.vbSz];$("cfVbSz").style.opacity=S.vbOn?"":".45";store.set("vbon",S.vbOn);store.set("vbsz2",S.vbSz);if(!S.vbOn)vMenuClose()}
-$("cfVb").onclick=()=>{S.vbOn=!S.vbOn;applyVb()};
-$("cfVbSz").onclick=()=>{if(!S.vbOn){toast("Primero activá el botón");return}
-  openDlg("Tamaño del botón",Object.keys(VBS).map(k=>`<button class="rad${+k===S.vbSz?" on":""}" data-k="${k}"><i></i>${VBS[k]}</button>`).join(""),[{t:"Cerrar"}]);
-  $("dbox").querySelectorAll(".rad").forEach(x=>x.onclick=()=>{S.vbSz=+x.dataset.k;applyVb();$("dbox").querySelectorAll(".rad").forEach(y=>y.classList.toggle("on",y===x))});
-};
-applyVb();
+document.body.classList.add("novb");
 
 /* ---------- versículo del día para la notificación y los widgets ---------- */
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
